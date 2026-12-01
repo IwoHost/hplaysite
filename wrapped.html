@@ -162,12 +162,14 @@
   .hw .wl{ position:absolute; color:var(--lab); font-family:var(--ui); font-weight:700; font-size:calc(var(--ws)*.082);
     letter-spacing:.14em; line-height:1; text-shadow:0 1px 2px var(--sh); }
   .hw .wl svg{ display:block; width:calc(var(--ws)*.11); height:auto; }
-  .hw .menu{ top:9%; left:50%; transform:translateX(-50%); padding-left:.14em; }
+  .hw .menu{ top:8%; left:50%; transform:translateX(-50%); }
+  .hw .menu svg{ width:calc(var(--ws)*.13); }
   .hw .prev{ left:8%; top:50%; transform:translateY(-50%); }
   .hw .next{ right:8%; top:50%; transform:translateY(-50%); }
   .hw .play{ bottom:9%; left:50%; transform:translateX(-50%); }
-  .hw .hub{ position:absolute; inset:32%; border-radius:50%;
-    background:radial-gradient(circle at 50% 30%, var(--w1), var(--w2) 55%, var(--w3));
+  /* the centre: a rounded square since v44.2, amber on the Hplay colours (--c, from the app) */
+  .hw .hub{ position:absolute; inset:33%; border-radius:30%;
+    background:radial-gradient(circle at 50% 30%, var(--c1,var(--w1)), var(--c2,var(--w2)) 55%, var(--c3,var(--w3)));
     box-shadow:inset 0 2px 3px rgba(255,255,255,.3), inset 0 -3px 6px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.12);
     transition:filter .08s; }
   .hw.press .hub{ filter:brightness(.88); }
@@ -592,7 +594,7 @@ function shape(raw){
     songs: pairs(raw.so), artists: pairs(raw.ar),
     sleeves: arr(raw.sv).map(n => Number.isInteger(n) ? n : -1),
     quiz: { answered:q[0]||0, correct:q[1]||0, best:q[2]||0 },
-    own: b ? { b, w: hexes(tc.w, 4) || b, lab: HEX.test(tc.l||'') ? tc.l : null } : null,
+    own: b ? { b, w: hexes(tc.w, 4) || b, c: hexes(tc.c, 3), lab: HEX.test(tc.l||'') ? tc.l : null } : null,
     monthTop, libArtists: num(la[0]), libAlbums: num(la[1]),
     look: lk ? { theme: str(lk.th) || 'Blue', wheel: str(lk.wh) || 'Match', mode: MODE_SLUG[lk.sm] ? lk.sm : 'Light',
                  covers: lk.cs === 'Vinyl' ? 'Vinyl' : 'Cover', viz: str(lk.vz), artBg: !!lk.ab, clock: !!lk.ck,
@@ -625,6 +627,7 @@ function paint(node, name){
   const p = palette(name);
   p.b.forEach((v,i)=>node.style.setProperty('--b'+(i+1), v));
   p.w.forEach((v,i)=>node.style.setProperty('--w'+(i+1), v));
+  for(let i = 0; i < 3; i++){ if(p.c && p.c[i]) node.style.setProperty('--c'+(i+1), p.c[i]); else node.style.removeProperty('--c'+(i+1)); }
   node.style.setProperty('--lab', p.lab);
   node.style.setProperty('--sh', p.sh);
   return p;
@@ -735,14 +738,42 @@ function refreshArt(){
     if(u) x.style.backgroundImage = `url('${u}')`;
   });
 }
+/* Inside the app (since Hplay v46) the app also says what it can do for the page: save the
+   picture to the gallery or share it (a WebView cannot download a file, so a plain download
+   link did nothing there and the button still said "Saved"), and play your songs under the
+   slides. APP stays empty in a browser, or in an older app, and the page does it itself. */
+let APP = {};
+const appWaits = new Map();
 addEventListener('message', e => {
   if(window.parent === window || e.source !== window.parent) return;
   const m = e.data;
-  if(!m || m.type !== 'hplay-covers') return;
+  if(!m) return;
+  if(m.type === 'hplay-hello' && m.can){ APP = m.can; tellSlide(); }
+  if(m.type === 'hplay-image-done' && appWaits.has(m.id)){ appWaits.get(m.id)(String(m.result)); appWaits.delete(m.id); }
+  if(m.type !== 'hplay-covers') return;
   takeNamed(songArt, m.songs);
   takeNamed(artistArt, m.artists);
   takeCovers(m.covers);
 });
+function toApp(m){ try{ window.parent.postMessage(m, '*'); }catch(e){} }
+// the picture to the app, which answers saved / shared / old / error
+function imageToApp(kind, blob){
+  return new Promise(res => {
+    const id = Math.random().toString(36).slice(2);
+    appWaits.set(id, res);
+    const r = new FileReader();
+    r.onload = () => toApp({ type: kind, id, name: 'hplay-year-' + new Date().getFullYear() + '.png', data: r.result });
+    r.onerror = () => { appWaits.delete(id); res('error'); };
+    r.readAsDataURL(blob);
+    setTimeout(() => { if(appWaits.has(id)){ appWaits.delete(id); res('error'); } }, 15000);
+  });
+}
+// which song goes with the slide on screen; the app plays it (see buildSlides' song and artist)
+function tellSlide(){
+  if(!APP.music || !SLIDES.length) return;
+  const sl = SLIDES[at] || {};
+  toApp({ type:'hplay-wrapped-slide', i: at, song: sl.song || null, artist: sl.artist || null, quiet: !!sl.quiet });
+}
 // say so to the app, in case it asked before this page was listening
 if(window.parent !== window) try{ window.parent.postMessage({ type:'hplay-wrapped-ready' }, '*'); }catch(e){}
 
@@ -851,13 +882,15 @@ function tick(freq, len, vol){
 
 /* ---------- the wheel, as a thing you can actually turn ---------- */
 const GLYPH = {
+  // the HostLabo hexagon, the back button since v44.2 (the app draws the same path)
+  hex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="miter"><path d="M12 1.9L21 7.1V16.9L12 22.1L3 16.9V7.1Z M12 1.9V22.1"/></svg>',
   prev:'<svg viewBox="0 0 24 16" fill="currentColor"><path d="M0 2h3v12H0zM14 8L26 0v16zM3 8L15 0v16z" transform="scale(0.85)"/></svg>',
   next:'<svg viewBox="0 0 24 16" fill="currentColor"><path d="M24 2h-3v12h3zM10 8L-2 0v16zM21 8L9 0v16" transform="scale(0.85) translate(4,0)"/></svg>',
   play:'<svg viewBox="0 0 26 14" fill="currentColor"><path d="M0 0l11 7L0 14zM15 0h3.6v14H15zM22 0h3.6v14H22z"/></svg>',
 };
 function wheelNode(extra){
   return el('div', 'hw' + (extra ? ' '+extra : ''),
-    `<span class="wl menu">MENU</span><span class="wl prev">${GLYPH.prev}</span><span class="wl next">${GLYPH.next}</span>` +
+    `<span class="wl menu" aria-label="Back">${GLYPH.hex}</span><span class="wl prev">${GLYPH.prev}</span><span class="wl next">${GLYPH.next}</span>` +
     `<span class="wl play">${GLYPH.play}</span><i class="hub"></i>`);
 }
 function turnable(node, opts){
@@ -1059,7 +1092,8 @@ function buildSlides(d){
   }});
 
   // a game: find your most played with the wheel
-  if(d.songs.length >= 3) S.push({ pal:'blue', build(s){
+  // the game: keep whatever is playing, or the answer would be in your ears
+  if(d.songs.length >= 3) S.push({ pal:'blue', quiet: true, build(s){
     const choices = shuffle(d.songs.slice(0, 4).map(p => p[0]));
     s.append(mk('div','eyebrow rise','A game first', 60),
              mk('h2','name rise gap-s','Which one did you play most?', 160));
@@ -1095,7 +1129,7 @@ function buildSlides(d){
   }});
 
   // the top song, on a record
-  if(topSong) S.push({ pal:'purple', build(s){
+  if(topSong) S.push({ pal:'purple', song: topSong[0], build(s){
     const sp = sleevePalOf(d, 0);
     s.append(mk('div','eyebrow rise','Your most played', 60));
     const deck = el('div','deck rise');
@@ -1154,7 +1188,7 @@ function buildSlides(d){
   }});
 
   // the top five, in 3D
-  if(d.songs.length >= 2) S.push({ pal:'black', build(s){
+  if(d.songs.length >= 2) S.push({ pal:'black', song: d.songs[1][0], build(s){
     const top = d.songs.slice(0, 5), max = top[0][1] || 1;
     const COLS = ['#ff6b5a','#ffb340','#3ddc84','#4aa8ff','#b26bff'];
     s.append(mk('div','eyebrow rise','Your top songs', 60));
@@ -1171,7 +1205,7 @@ function buildSlides(d){
   }});
 
   // the top artist makes the papers
-  if(topArtist) S.push({ pal:'silver', build(s){
+  if(topArtist) S.push({ pal:'silver', artist: topArtist[0], build(s){
     const rest = d.artists.length - 1;
     const second = d.artists[1] ? d.artists[1][0] : '';
     const news = el('div','news pop');
@@ -1404,15 +1438,31 @@ function buildSlides(d){
     const b = (label, cls, fn) => { const x = el('button','btn' + (cls ? ' '+cls : ''), label); x.type='button'; x.addEventListener('click', e => { e.stopPropagation(); fn(x); }); acts.appendChild(x); return x; };
     let blob = null;
     makeCard(d).then(bl => { blob = bl; if(bl) shot.style.backgroundImage = `url('${URL.createObjectURL(bl)}')`; });
+    // only ever says "Saved" once it really is
+    const said = (x, t, back) => { x.textContent = t; later(() => x.textContent = back, 2600); };
     b('Share the picture', '', async x => {
       if(!blob) return;
+      if(APP.share){ const r = await imageToApp('hplay-share-image', blob); if(r !== 'shared') said(x, 'Could not share it', 'Share the picture'); return; }
       const file = new File([blob], 'hplay-year.png', { type:'image/png' });
       try{
         if(navigator.canShare && navigator.canShare({ files:[file] })){ await navigator.share({ files:[file], title:'My year in Hplay' }); return; }
       }catch(e){ return; }
-      save(blob); x.textContent = 'Saved';
+      if(window.parent !== window){ said(x, 'Update Hplay to share', 'Share the picture'); return; }
+      save(blob); said(x, 'Downloaded', 'Share the picture');
     });
-    b('Save it', 'ghost', x => { if(blob){ save(blob); x.textContent = 'Saved'; } });
+    b('Save it', 'ghost', async x => {
+      if(!blob) return;
+      if(APP.save){
+        const r = await imageToApp('hplay-save-image', blob);
+        if(r === 'saved'){ x.textContent = 'Saved to Pictures'; return; }
+        // Android 9 and older: Hplay cannot save without asking for storage, so share it instead
+        if(r === 'old' && APP.share){ await imageToApp('hplay-share-image', blob); return; }
+        said(x, 'Could not save it', 'Save it'); return;
+      }
+      // inside an older Hplay a download goes nowhere: say so rather than "Saved"
+      if(window.parent !== window){ said(x, 'Update Hplay to save', 'Save it'); return; }
+      save(blob); x.textContent = 'Downloaded';
+    });
     b('Copy the link', 'ghost', async x => {
       try{ await navigator.clipboard.writeText(location.href); x.textContent = 'Copied'; }
       catch(e){ x.textContent = 'Could not copy'; }
@@ -1507,13 +1557,16 @@ async function makeCard(d){
   const sh = g.createRadialGradient(cx - 80, cy - 160, 10, cx - 80, cy - 160, 260);
   sh.addColorStop(0, 'rgba(255,255,255,.28)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.fill();
-  const hg = g.createRadialGradient(cx, cy - 40, 10, cx, cy, 118);
-  hg.addColorStop(0, p.w[0]); hg.addColorStop(.6, p.w[1]); hg.addColorStop(1, p.w[2]);
-  g.fillStyle = hg; g.beginPath(); g.arc(cx, cy, 118, 0, Math.PI*2); g.fill();
+  // the centre, a rounded square, and the hexagon back button, as the player has them now
+  const hc = p.c && p.c.length === 3 ? p.c : p.w;
+  const hg = g.createRadialGradient(cx, cy - 40, 10, cx, cy, 130);
+  hg.addColorStop(0, hc[0]); hg.addColorStop(.6, hc[1]); hg.addColorStop(1, hc[2]);
+  g.fillStyle = hg; g.beginPath(); g.roundRect(cx - 112, cy - 112, 224, 224, 66); g.fill();
   g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 3; g.stroke();
+  g.save(); g.translate(cx - 34, cy - R + 34); g.scale(68 / 24, 68 / 24);
+  g.strokeStyle = p.lab; g.lineWidth = 3.2; g.lineJoin = 'miter';
+  g.stroke(new Path2D('M12 1.9L21 7.1V16.9L12 22.1L3 16.9V7.1Z M12 1.9V22.1')); g.restore();
   g.fillStyle = p.lab; g.textAlign = 'center';
-  g.font = '700 46px "Helvetica Neue", Helvetica, Arial, sans-serif';
-  g.fillText('M E N U', cx, cy - R + 92);
   g.font = '600 26px "IBM Plex Mono", monospace';
   g.fillText('Hplay · iwohost.github.io/hplaysite', cx, 1880);
   g.textAlign = 'left';
@@ -1561,6 +1614,7 @@ function go(i){
   if(!REDUCED) s.querySelectorAll(BOIL).forEach(n => n.classList.add('boil'));
   [...$bars.children].forEach((b,j)=>{ b.className = 'pbar' + (j < i ? ' done' : j === i ? ' now' : ''); });
   $live.textContent = 'Slide ' + (i+1) + ' of ' + SLIDES.length + '. ' + s.textContent.replace(/\s+/g,' ').trim().slice(0,220);
+  tellSlide();
 }
 document.querySelector('#nav .fwd').addEventListener('click', ()=>go(at+1));
 document.querySelector('#nav .back').addEventListener('click', ()=>go(at-1));
@@ -1577,7 +1631,7 @@ function start(raw){
   const d = shape(raw);
   if(d.own){
     const light = lum(d.own.b[1]) > .45;
-    OWN = { b:d.own.b, w:d.own.w, lab: d.own.lab || (light ? '#262a31' : '#f5f7fb'), sh: light ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.5)' };
+    OWN = { b:d.own.b, w:d.own.w, c:d.own.c, lab: d.own.lab || (light ? '#262a31' : '#f5f7fb'), sh: light ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.5)' };
   } else OWN = null;
   SLIDES = buildSlides(d);
   $bars.innerHTML = SLIDES.map(()=>'<div class="pbar"><i></i></div>').join('');
