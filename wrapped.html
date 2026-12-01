@@ -159,7 +159,7 @@
     box-shadow: inset 0 calc(var(--ws)*.025) calc(var(--ws)*.06) rgba(255,255,255,.28),
                 inset 0 calc(var(--ws)*-.035) calc(var(--ws)*.07) rgba(0,10,50,.6),
                 0 calc(var(--ws)*.05) calc(var(--ws)*.13) rgba(0,12,50,.5); }
-  .hw .wl{ position:absolute; color:var(--lab); font-family:var(--ui); font-weight:700; font-size:calc(var(--ws)*.082);
+  .hw .wl{ position:absolute; color:var(--wlab, var(--lab)); font-family:var(--ui); font-weight:700; font-size:calc(var(--ws)*.082);
     letter-spacing:.14em; line-height:1; text-shadow:0 1px 2px var(--sh); }
   .hw .wl svg{ display:block; width:calc(var(--ws)*.11); height:auto; }
   .hw .menu{ top:8%; left:50%; transform:translateX(-50%); }
@@ -460,6 +460,87 @@
     .slide{ padding-top:44px; padding-bottom:58px; }
     .num{ font-size:clamp(48px,14vw,96px); }
   }
+
+  /* ======================= the Recap style (STYLE = 'recap') =======================
+     Same slides, dressed loud: pale washes of the slide's own colour instead of anodised metal,
+     ink text, titles in a fat white oval, cards with a thick outline and a hard shadow, a
+     checkerboard in a corner, grain over everything. */
+  .style-recap .slide.body{
+    background:
+      radial-gradient(70% 45% at 12% 6%, rgba(255,255,255,.7), transparent 70%),
+      radial-gradient(80% 50% at 92% 100%, color-mix(in srgb, var(--b1) 70%, #fff), transparent 70%),
+      linear-gradient(168deg, color-mix(in srgb, var(--b1) 45%, #fff) 0%, color-mix(in srgb, var(--b1) 75%, #fff) 50%, color-mix(in srgb, var(--b2) 80%, #fff) 100%);
+    color:#141414; text-shadow:none; }
+  .style-recap .body::before{ opacity:.28; }
+  .style-recap .slide.body::after{ background:repeating-conic-gradient(rgba(255,255,255,.75) 0 25%, transparent 0 50%) 0 0/26px 26px;
+    -webkit-mask-image:radial-gradient(circle at 100% 0%, #000 0, transparent 32%); mask-image:radial-gradient(circle at 100% 0%, #000 0, transparent 32%);
+    opacity:.9; }
+  .style-recap .eyebrow{ display:inline-block; background:#fff; color:#141414; border:4px solid #141414; border-radius:50%;
+    padding:14px 28px 13px; font-family:var(--display); font-stretch:100%; font-weight:900; font-size:clamp(16px,4.6vw,22px);
+    letter-spacing:0; line-height:1.05; opacity:1; rotate:-2deg; box-shadow:0 6px 0 #141414; max-width:88vw; }
+  .style-recap .num, .style-recap .name, .style-recap .title{ color:#141414; text-shadow:0 3px 0 rgba(255,255,255,.65); }
+  .style-recap .sub{ color:#1c1c1c; opacity:1; }
+  .style-recap .hint{ color:#141414; opacity:.6; }
+  .style-recap .btn{ background:#fff; color:#141414; border:3px solid #141414; box-shadow:0 5px 0 #141414; }
+  .style-recap .btn.ghost{ background:rgba(255,255,255,.55); color:#141414; border:3px solid #141414; }
+  .style-recap .foot{ color:#141414; text-shadow:none; opacity:.7; }
+  .style-recap .pbar{ background:rgba(20,20,20,.15); }
+  .style-recap .pbar i{ background:#141414; }
+  .style-recap .lcd, .style-recap .receipt, .style-recap .news{ outline:4px solid #141414; box-shadow:0 8px 0 #141414; rotate:-2deg; }
+
+  /* ---------- pieces the newer slides use, in either look ---------- */
+  /* a ticket: a stub with the year down it, perforated, and a list */
+  .ticket{ position:relative; display:flex; width:min(360px,90vw); color:#141414; text-align:left; rotate:-3deg; text-shadow:none;
+    background:linear-gradient(100deg,#fff 0%, #ffeef2 55%, #fff6df 100%); border:4px solid #141414; border-radius:16px;
+    box-shadow:0 10px 0 rgba(20,20,20,.85), 0 18px 30px rgba(0,0,0,.25); overflow:hidden; }
+  .ticket .stub{ flex:0 0 62px; border-right:4px dotted #141414; display:flex; align-items:center; justify-content:center;
+    background:repeating-conic-gradient(rgba(20,20,20,.1) 0 25%, transparent 0 50%) 0 0/12px 12px; }
+  .ticket .stub b{ writing-mode:vertical-rl; rotate:180deg; font-family:var(--display); font-stretch:125%; font-weight:900;
+    font-size:32px; color:var(--b2); -webkit-text-stroke:1.5px #141414; }
+  .ticket .tb{ flex:1; min-width:0; padding:14px 14px 13px; }
+  .ticket h3{ font-family:var(--display); font-stretch:112%; font-weight:900; font-size:19px; color:var(--b2);
+    -webkit-text-stroke:1px #141414; text-transform:uppercase; }
+  .ticket ol{ list-style:none; margin-top:10px; display:grid; gap:9px; }
+  .ticket li{ display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:800; font-size:15px; line-height:1.15;
+    text-transform:uppercase; overflow-wrap:anywhere; }
+  .ticket li i{ flex:0 0 28px; height:28px; border:3px solid #141414; border-radius:50%; display:grid; place-items:center;
+    font-style:normal; font-size:13px; background:#fff; }
+  .ticket li small{ display:block; font-family:var(--mono); font-weight:500; font-size:11px; text-transform:none; opacity:.7; }
+  /* a tower of chunky slabs, one per song, with an Hplay wheel for a lid; tap one to hear it */
+  .stack{ display:flex; flex-direction:column; align-items:center; width:min(340px,86vw); gap:7px; margin-top:18px; }
+  .stack .lid{ width:62%; height:44px; border:4px solid #141414; border-radius:26px 26px 10px 10px; position:relative;
+    background:repeating-linear-gradient(90deg, var(--w1) 0 9px, var(--w3) 9px 12px); box-shadow:0 5px 0 #141414; }
+  .stack .lid::after{ content:""; position:absolute; left:50%; top:50%; width:26px; height:26px; translate:-50% -50%;
+    background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='3.2'%3E%3Cpath d='M12 1.9L21 7.1V16.9L12 22.1L3 16.9V7.1Z M12 1.9V22.1'/%3E%3C/svg%3E"); }
+  .stack button.layer{ width:100%; border:4px solid #141414; padding:14px 12px; font-family:var(--display); font-stretch:105%; font-weight:900;
+    font-size:clamp(15px,4.4vw,20px); line-height:1.1; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35); cursor:pointer; overflow-wrap:anywhere;
+    background:linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 32%, rgba(0,0,0,0) 70%, rgba(0,0,0,.12) 100%), var(--lc);
+    box-shadow:inset 0 -9px 0 rgba(0,0,0,.18), 0 6px 0 #141414; transition:translate .12s; }
+  .stack button.layer:active{ translate:0 3px; }
+  .stack button.layer small{ display:block; margin-top:3px; font-family:var(--mono); font-weight:600; font-size:11px; letter-spacing:.06em; opacity:.9; }
+  .stack button.layer.on{ outline:4px solid #fff; outline-offset:-10px; }
+  .stack .s0{ border-radius:999px; width:96%; } .stack .s1{ border-radius:18px 18px 30px 30px; }
+  .stack .s2{ border-radius:10px; width:92%; } .stack .s3{ border-radius:30px 30px 14px 14px; width:98%; } .stack .s4{ border-radius:999px; width:88%; }
+  /* a character card, for the kind of listener you are */
+  .pcard{ width:min(300px,78vw); border:4px solid #141414; border-radius:22px; padding:20px 18px 18px; rotate:3deg; color:#141414; text-shadow:none;
+    background:linear-gradient(160deg,#fff 0%, color-mix(in srgb, var(--b1) 30%, #fff) 100%); box-shadow:0 9px 0 #141414; }
+  .pcard svg{ width:110px; height:110px; display:block; margin:0 auto 6px; }
+  .pcard h3{ font-family:var(--display); font-stretch:118%; font-weight:900; font-size:clamp(24px,7vw,32px); line-height:1; text-transform:uppercase; }
+  .pcard p{ margin-top:8px; font-size:14px; line-height:1.45; }
+  .pcard .bar{ display:flex; gap:3px; align-items:flex-end; height:46px; margin-top:12px; }
+  .pcard .bar i{ flex:1; background:#141414; border-radius:3px 3px 0 0; min-height:2px; opacity:.25; }
+  .pcard .bar i.hot{ opacity:1; background:var(--b2); outline:2px solid #141414; }
+  /* name that tune: a speaker that pulses, and three guesses */
+  .eq{ display:flex; gap:7px; align-items:flex-end; height:90px; margin:18px 0 8px; }
+  .eq i{ width:16px; border:3px solid #141414; border-radius:6px; background:var(--b2); animation:eq 0.9s ease-in-out infinite; }
+  .eq i:nth-child(2){ animation-delay:-.3s } .eq i:nth-child(3){ animation-delay:-.6s } .eq i:nth-child(4){ animation-delay:-.15s } .eq i:nth-child(5){ animation-delay:-.45s }
+  @keyframes eq{ 0%,100%{ height:22px } 50%{ height:86px } }
+  @media (prefers-reduced-motion: reduce){ .eq i{ animation:none; height:60px; } }
+  .guesses{ display:grid; gap:10px; width:min(340px,88vw); margin-top:12px; }
+  .guesses .btn{ text-transform:none; }
+  .guesses .btn.right{ background:#3ddc84; color:#0b2914; }
+  .guesses .btn.wrong{ background:#ff6b5a; color:#2c0703; animation:no .35s; }
+  @keyframes no{ 25%{ translate:-8px 0 } 75%{ translate:8px 0 } }
 </style>
 </head>
 <body>
@@ -511,6 +592,28 @@
 <p class="sr" id="live" role="status" aria-live="polite"></p>
 
 <script>
+/* ============================================================================================
+   WHICH LOOK. Change this one line to change the whole page:
+
+     'recap'     loud and chunky, in the spirit of the big year-end recaps: titles in fat ovals,
+                 tickets, a tower of your top five, bright washes and checkerboards, all in
+                 Hplay's own colours (since December 2026)
+     'classic'   the anodised Hplay look the page had first, kept exactly as it was
+
+   A link can also ask for one, with ?style=classic or ?style=recap before the #, which wins
+   over this line; the last slide has a button to see the other one. A new look is a new name
+   here, a new block of CSS under "the Recap style" written the same way, and that is all: the
+   slides are the same in every look, only how they are dressed changes.
+   ============================================================================================ */
+const STYLE_DEFAULT = 'recap';
+const STYLES = ['recap', 'classic'];
+let STYLE = (new URLSearchParams(location.search).get('style') || '').toLowerCase();
+if(!STYLES.includes(STYLE)) STYLE = STYLE_DEFAULT;
+function setStyle(name){
+  STYLES.forEach(x => document.documentElement.classList.remove('style-' + x));
+  STYLE = name; document.documentElement.classList.add('style-' + name);
+}
+setStyle(STYLE);
 'use strict';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -596,6 +699,12 @@ function shape(raw){
     quiz: { answered:q[0]||0, correct:q[1]||0, best:q[2]||0 },
     own: b ? { b, w: hexes(tc.w, 4) || b, c: hexes(tc.c, 3), lab: HEX.test(tc.l||'') ? tc.l : null } : null,
     monthTop, libArtists: num(la[0]), libAlbums: num(la[1]),
+    // since Hplay v46.0.4: the most skipped songs, the one-song day, the first and last song
+    skipped: pairs(raw.ks),
+    obsess: Array.isArray(raw.ob) && str(raw.ob[0]) && num(raw.ob[2]) > 0
+      ? { song: str(raw.ob[0]), day: new Date(str(raw.ob[1]) + 'T12:00:00'), n: num(raw.ob[2]) } : null,
+    firstSong: Array.isArray(raw.fs) && str(raw.fs[0]) ? { song: str(raw.fs[0]), at: new Date(num(raw.fs[1])) } : null,
+    lastSong: Array.isArray(raw.ls) && str(raw.ls[0]) ? { song: str(raw.ls[0]), at: new Date(num(raw.ls[1])) } : null,
     look: lk ? { theme: str(lk.th) || 'Blue', wheel: str(lk.wh) || 'Match', mode: MODE_SLUG[lk.sm] ? lk.sm : 'Light',
                  covers: lk.cs === 'Vinyl' ? 'Vinyl' : 'Cover', viz: str(lk.vz), artBg: !!lk.ab, clock: !!lk.ck,
                  icon: !!lk.im, bold: !!lk.bd } : null,
@@ -629,6 +738,7 @@ function paint(node, name){
   p.w.forEach((v,i)=>node.style.setProperty('--w'+(i+1), v));
   for(let i = 0; i < 3; i++){ if(p.c && p.c[i]) node.style.setProperty('--c'+(i+1), p.c[i]); else node.style.removeProperty('--c'+(i+1)); }
   node.style.setProperty('--lab', p.lab);
+  node.style.setProperty('--wlab', p.wlab || p.lab);     // the wheel's own label colour, which reads on the wheel
   node.style.setProperty('--sh', p.sh);
   return p;
 }
@@ -1406,7 +1516,9 @@ function buildSlides(d){
         big.textContent = fmt(shown);
         if(shown >= d.turns){
           done = true; tick(1320,.2,.06);
-          note.innerHTML = `<b>${fmt(d.turns)}</b> clicks of the wheel. Roughly ${fmt(Math.max(1, Math.round(d.turns/16)))} full turns of your thumb.`;
+          // a full turn is about 16 clicks, and a thumb going round the wheel travels about 16 cm
+          const metres = d.turns / 16 * 0.16;
+          note.innerHTML = `<b>${fmt(d.turns)}</b> clicks of the wheel. Your thumb has gone about <b>${metres >= 400 ? (metres/400).toFixed(1) + ' laps of a running track' : fmt(Math.max(1, metres)) + ' metres'}</b>. It deserves a holiday.`;
           footHint('Tap the side to go on');
         }
       } });
@@ -1426,6 +1538,114 @@ function buildSlides(d){
     s.append(mk('div','eyebrow rise','Music Quiz', 60), a);
     reveal(a, 160);
     s.append(mk('p','sub rise', `You knew your own music <b>${pct}%</b> of the time.`, 900));
+  }});
+
+  /* ---------- the feistier ones (December 2026) ---------- */
+  const LAYER_COLS = ['#ff6b5a', '#3ddc84', '#4aa8ff', '#ffb340', '#b26bff'];
+
+  // your top five as a tower of slabs: tap one and it plays (in the app)
+  if(d.songs.length >= 3) S.push({ pal:'you', song: d.songs[Math.min(2, d.songs.length - 1)][0], build(s){
+    s.append(mk('div','eyebrow rise','Your top five, stacked', 60));
+    const st = el('div','stack pop');
+    st.append(el('div','lid'));
+    d.songs.slice(0, 5).forEach(([t, n], i) => {
+      const b = el('button', 'layer s' + i, `${esc(clipS(t, 34))}<small>#${i+1} \u00b7 ${fmt(n)} ${plural(n,'play')}</small>`);
+      b.type = 'button'; b.style.setProperty('--lc', LAYER_COLS[i]);
+      b.addEventListener('click', e => { e.stopPropagation();
+        st.querySelectorAll('.layer').forEach(x => x.classList.remove('on')); b.classList.add('on');
+        if(APP.music) toApp({ type:'hplay-wrapped-slide', i: at, song: t }); });
+      st.append(b);
+    });
+    s.append(st); reveal(st, 200);
+    s.append(mk('p','hint rise', APP.music ? 'Tap one to hear it' : 'Your five, from the top', 900));
+  }});
+
+  // name that tune: the app plays one of your top three, you say which
+  if(d.songs.length >= 3){
+    const pool = d.songs.slice(0, 3).map(p => p[0]);
+    const answer = pool[Math.floor(Math.random() * pool.length)];
+    S.push({ pal:'red', song: answer, build(s){
+      s.append(mk('div','eyebrow rise','Name that tune', 60));
+      if(!APP.music){
+        s.append(mk('h2','name rise gap-m','This one plays your songs', 160),
+                 mk('p','sub rise','Open your year from inside Hplay and this slide plays one of your top three. Guess which.', 400));
+        return;
+      }
+      const eq = el('div','eq pop', '<i></i><i></i><i></i><i></i><i></i>'); s.append(eq); reveal(eq, 120);
+      s.append(mk('p','sub rise','One of your top three is playing. Which?', 300));
+      const g = el('div','guesses rise');
+      shuffle(pool.slice()).forEach(t => {
+        const b = el('button','btn', esc(clipS(t, 40))); b.type = 'button';
+        b.addEventListener('click', e => { e.stopPropagation();
+          if(g.dataset.done) return;
+          if(t === answer){ b.classList.add('right'); b.textContent = '\u2713 ' + clipS(t, 38); g.dataset.done = '1'; footHint('You know your stuff'); }
+          else { b.classList.add('wrong'); later(() => b.classList.remove('wrong'), 400); }
+        });
+        g.append(b);
+      });
+      s.append(g); reveal(g, 500);
+    }});
+  }
+
+  // one song, over and over, in one day
+  if(d.obsess && d.obsess.n >= 3) S.push({ pal:'purple', song: d.obsess.song, build(s){
+    s.append(mk('div','eyebrow rise','Obsession', 60));
+    const n = el('div','num pop','0'); s.append(n); reveal(n, 160); later(() => countUp(n, d.obsess.n, 1400, v => fmt(v) + '\u00d7'), 220);
+    s.append(mk('h2','name rise gap-s', esc(clipS(d.obsess.song, 40)), 400),
+             mk('p','sub rise', `On ${esc(longDate(d.obsess.day))}. ${d.obsess.n >= 10 ? 'In one day. Are you okay?' : 'In one day. We noticed.'}`, 700));
+  }});
+
+  // the song you could not stop skipping
+  if(d.skipped.length && d.skipped[0][1] >= 3) S.push({ pal:'red', song: d.skipped[0][0], build(s){
+    const [t, n] = d.skipped[0];
+    s.append(mk('div','eyebrow rise','The one you kept skipping', 60),
+             mk('h2','name rise gap-m', esc(clipS(t, 40)), 200),
+             mk('p','sub rise', `Skipped <b>${fmt(n)} ${plural(n,'time')}</b>. And yet it is still on your phone. Interesting.`, 450));
+    if(d.skipped.length >= 2){
+      const tk = el('div','ticket pop gap-m');
+      tk.innerHTML = `<div class="stub"><b>${esc((made || new Date()).getFullYear())}</b></div><div class="tb"><h3>Most skipped</h3><ol>` +
+        d.skipped.slice(0, 3).map(([x, k], i) => `<li><i>${i+1}</i><span>${esc(clipS(x, 30))}<small>${fmt(k)} ${plural(k,'skip')}</small></span></li>`).join('') + `</ol></div>`;
+      s.append(tk); reveal(tk, 700);
+    }
+  }});
+
+  // what kind of listener: from the hour you play most
+  if(d.hours.some(n => n > 0)){
+    const sum = (a, b) => d.hours.slice(a, b).reduce((x, y) => x + y, 0);
+    const night = sum(22, 24) + sum(0, 5), morn = sum(5, 11), day = sum(11, 17), eve = sum(17, 22);
+    const kinds = [
+      { n: night, name: 'The Night Owl', line: 'Most people are asleep. You are skipping tracks.',
+        icon: '<path d="M70 20a38 38 0 1 0 22 62A30 30 0 0 1 70 20z" fill="#ffd23f" stroke="#141414" stroke-width="5"/><circle cx="34" cy="30" r="4" fill="#141414"/><circle cx="22" cy="54" r="3" fill="#141414"/>' },
+      { n: morn, name: 'The Early Bird', line: 'Music before breakfast. Respect.',
+        icon: '<circle cx="55" cy="60" r="24" fill="#ffb340" stroke="#141414" stroke-width="5"/><g stroke="#141414" stroke-width="5" stroke-linecap="round"><path d="M55 18v12M20 60h12M78 60h12M30 35l8 8M80 35l-8 8"/></g><path d="M10 88h90" stroke="#141414" stroke-width="5"/>' },
+      { n: day, name: 'The Daytime Drifter', line: 'Headphones in, between everything else.',
+        icon: '<circle cx="55" cy="55" r="22" fill="#ffd23f" stroke="#141414" stroke-width="5"/><g stroke="#141414" stroke-width="5" stroke-linecap="round"><path d="M55 12v14M55 84v14M12 55h14M84 55h14M24 24l10 10M76 76l10 10M86 24L76 34M34 76L24 86"/></g>' },
+      { n: eve, name: 'The Evening Unwinder', line: 'Shoes off, wheel on.',
+        icon: '<path d="M20 70a35 35 0 0 1 70 0z" fill="#ff6b5a" stroke="#141414" stroke-width="5"/><path d="M8 72h94M20 86h70" stroke="#141414" stroke-width="5" stroke-linecap="round"/>' },
+    ];
+    const k = kinds.slice().sort((a, b) => b.n - a.n)[0];
+    if(k.n > 0) S.push({ pal:'blue', build(s){
+      s.append(mk('div','eyebrow rise','What kind of listener', 60));
+      const c = el('div','pcard pop gap-m');
+      const max = Math.max(...d.hours, 1);
+      c.innerHTML = `<svg viewBox="0 0 110 110" aria-hidden="true">${k.icon}</svg><h3>${k.name}</h3><p>${k.line}</p>
+        <div class="bar" aria-hidden="true">${d.hours.map((v, h) => `<i class="${v === max ? 'hot' : ''}" style="height:${Math.max(4, v/max*100)}%"></i>`).join('')}</div>`;
+      s.append(c); reveal(c, 200);
+      s.append(mk('p','hint rise', `Your hour: ${hourLabel(peakHour)}`, 800));
+    }});
+  }
+
+  // the first song of the year, and the latest
+  if(d.firstSong) S.push({ pal:'green', song: d.firstSong.song, build(s){
+    s.append(mk('div','eyebrow rise','Admit one', 60));
+    const tk = el('div','ticket pop gap-m');
+    const y = d.firstSong.at.getFullYear();
+    tk.innerHTML = `<div class="stub"><b>${esc(y)}</b></div><div class="tb"><h3>Opening act</h3><ol>
+      <li><i>1</i><span>${esc(clipS(d.firstSong.song, 34))}<small>${esc(shortDate(d.firstSong.at))}, your first song of ${esc(y)}</small></span></li>` +
+      (d.lastSong ? `<li><i>\u266a</i><span>${esc(clipS(d.lastSong.song, 34))}<small>${esc(shortDate(d.lastSong.at))}, the latest, for now</small></span></li>` : '') +
+      `</ol></div>`;
+    s.append(tk); reveal(tk, 200);
+    s.append(mk('p','sub rise', d.lastSong && d.lastSong.song === d.firstSong.song ? 'Same song at the start and at the end. That is loyalty.' : 'How it started, and where it has got to.', 700));
   }});
 
   // the end: a picture to keep
@@ -1469,8 +1689,11 @@ function buildSlides(d){
       later(()=>x.textContent = 'Copy the link', 1800);
     });
     b('Watch again', 'ghost', () => go(0));
+    const other = STYLES[(STYLES.indexOf(STYLE) + 1) % STYLES.length];
+    b('See it in ' + other[0].toUpperCase() + other.slice(1), 'ghost', () => { setStyle(other); go(0); });
     s.append(acts); reveal(acts, 600);
-    s.append(mk('p','hint rise','None of this was sent anywhere. It was all in the link.', 1000));
+    s.append(mk('p','sub rise','Same again next year? We will be watching. (We will not. It never leaves your phone.)', 900));
+    s.append(mk('p','hint rise','None of this was sent anywhere. It was all in the link.', 1100));
   }});
 
   return S;
@@ -1564,7 +1787,7 @@ async function makeCard(d){
   g.fillStyle = hg; g.beginPath(); g.roundRect(cx - 112, cy - 112, 224, 224, 66); g.fill();
   g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 3; g.stroke();
   g.save(); g.translate(cx - 34, cy - R + 34); g.scale(68 / 24, 68 / 24);
-  g.strokeStyle = p.lab; g.lineWidth = 3.2; g.lineJoin = 'miter';
+  g.strokeStyle = p.wlab || p.lab; g.lineWidth = 3.2; g.lineJoin = 'miter';
   g.stroke(new Path2D('M12 1.9L21 7.1V16.9L12 22.1L3 16.9V7.1Z M12 1.9V22.1')); g.restore();
   g.fillStyle = p.lab; g.textAlign = 'center';
   g.font = '600 26px "IBM Plex Mono", monospace';
@@ -1631,7 +1854,12 @@ function start(raw){
   const d = shape(raw);
   if(d.own){
     const light = lum(d.own.b[1]) > .45;
-    OWN = { b:d.own.b, w:d.own.w, c:d.own.c, lab: d.own.lab || (light ? '#262a31' : '#f5f7fb'), sh: light ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.5)' };
+    /* The wheel's label colour reads on the wheel, not always on the body: Hplay's own is dark
+       green, which on the green body made the words on your slides nearly invisible. It is used
+       only when it stands out from the body (contrast 3 or more); otherwise white or ink. */
+    const contrast = (x, y) => { const a = lum(x), b = lum(y); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+    const lab = d.own.lab && contrast(d.own.lab, d.own.b[1]) >= 3 ? d.own.lab : (light ? '#262a31' : '#f5f7fb');
+    OWN = { b:d.own.b, w:d.own.w, c:d.own.c, lab, wlab: d.own.lab || lab, sh: light ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.5)' };
   } else OWN = null;
   SLIDES = buildSlides(d);
   $bars.innerHTML = SLIDES.map(()=>'<div class="pbar"><i></i></div>').join('');
